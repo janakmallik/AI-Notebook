@@ -1,0 +1,41 @@
+Verify before we start:
+
+bash
+docker ps
+
+If Postgres is not running, start one (via Docker — cleanest, no host install):
+
+bash
+docker run -d --name ai-notebook-pg \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_DB=ainotebook \
+  -p 5432:5432 \
+  postgres:16
+
+
+Then verify:
+
+bash
+docker ps                    # should show ai-notebook-pg running
+docker exec -it ai-notebook-pg psql -U postgres -d ainotebook -c "SELECT version();"
+
+Also install psycopg (Python Postgres driver)
+bash
+cd ~/AI-Notebook
+source .venv/bin/activate
+pip install "psycopg[binary]" sqlalchemy
+(We'll use raw psycopg for 02a–02f. SQLAlchemy comes back in Skill 11 when we touch FastAPI + a real service.)
+
+---
+---
+
+Run it:
+
+bash
+docker exec -i ai-notebook-pg psql -U postgres -d ainotebook < ~/AI-Notebook/skills/02-sql-postgres/01a_sql_basics.sql
+Or better, connect interactively and run queries one at a time:
+
+bash
+docker exec -it ai-notebook-pg psql -U postgres -d ainotebook
+Then paste query Q1..Q5 one by one and read the results — the output is the lesson.
+
